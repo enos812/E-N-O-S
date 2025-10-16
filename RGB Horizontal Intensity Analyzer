@@ -1,0 +1,59 @@
+# ------------------------------------------------------------
+# Program: RGB Horizontal Intensity Analyzer
+# Purpose: Reads an image row-by-row (top to bottom),
+#          computes the average R, G, and B intensity of each row,
+#          prints all data, saves to CSV, and plots the result.
+# Author : CHEUNG Yat Long (Enos)
+# Date   : 2025-10-16
+# ------------------------------------------------------------
+
+from PIL import Image
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# === 1. Load image (works for color or grayscale) ===
+img_path = r"C:\Users\User\OneDrive\桌面\grayscale r chart2.jpg"  # <-- update if needed
+img = Image.open(img_path).convert("RGB")  # Ensure RGB format
+img_array = np.array(img)
+
+height, width, _ = img_array.shape
+print(f"Image loaded: {width} x {height} (W x H)")
+
+# === 2. Compute average RGB per row ===
+avg_R = img_array[:, :, 0].mean(axis=1)
+avg_G = img_array[:, :, 1].mean(axis=1)
+avg_B = img_array[:, :, 2].mean(axis=1)
+
+# === 3. Combine into a DataFrame ===
+df = pd.DataFrame({
+    "Row_Position": np.arange(1, height + 1),
+    "Average_R": avg_R,
+    "Average_G": avg_G,
+    "Average_B": avg_B
+})
+
+# === 4. Print full dataset (no truncation) ===
+pd.set_option('display.max_rows', None)
+pd.set_option('display.width', None)
+pd.set_option('display.max_colwidth', None)
+
+print("\n=== Full Row-Based RGB Data (Top → Bottom) ===")
+print(df.to_string(index=False))
+
+# === 5. Save to CSV (for Origin / Excel) ===
+output_csv = "row_RGB_intensity_results.csv"
+df.to_csv(output_csv, index=False)
+print(f"\nData saved successfully to '{output_csv}'")
+
+# === 6. Plot RGB averages ===
+plt.figure(figsize=(10, 5))
+plt.plot(df["Row_Position"], df["Average_R"], color="red", label="Red Channel")
+plt.plot(df["Row_Position"], df["Average_G"], color="green", label="Green Channel")
+plt.plot(df["Row_Position"], df["Average_B"], color="blue", label="Blue Channel")
+plt.title("Average RGB Intensity per Row (Top → Bottom)")
+plt.xlabel("Row Position (pixel index)")
+plt.ylabel("Average Intensity (0–255)")
+plt.legend()
+plt.grid(True, linestyle='--', alpha=0.6)
+plt.show()
